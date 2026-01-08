@@ -1,0 +1,42 @@
+{% extends "knowledge/base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Upload Knowledge Artifact</h2>
+<div class="card p-4 shadow-sm">
+<form id="uploadForm">
+<div class="mb-3">
+<input type="text" name="title" class="form-control" placeholder="Artifact Title" required>
+</div>
+<div class="mb-3">
+<input type="file" name="file" class="form-control" required>
+</div>
+<div class="mb-3">
+<select name="project" class="form-select">
+{% for project in projects %}
+<option value="{{ project.id }}">{{ project.name }}</option>
+{% endfor %}
+</select>
+</div>
+<button type="submit" class="btn btn-primary">Upload</button>
+</form>
+</div>
+
+<script>
+document.getElementById('uploadForm').onsubmit = async function(e){
+    e.preventDefault();
+    let formData = new FormData(this);
+
+    // Add current user automatically
+    formData.append('uploaded_by', '{{ request.user.id }}');
+
+    let res = await fetch('/api/artifacts/', {
+        method:'POST',
+        body:formData,
+        headers:{'Authorization':'Token YOUR_API_TOKEN'}
+    });
+    let data = await res.json();
+    alert('Uploaded: '+data.title);
+}
+</script>
+{% endblock %}
+
